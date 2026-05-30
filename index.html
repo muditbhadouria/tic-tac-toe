@@ -14,10 +14,22 @@
             <p class="eyebrow">Board game</p>
             <h1 id="game-title">Tic Tac Toe</h1>
           </div>
-          <p class="status" id="status" role="status" aria-live="polite">
-            X to start
-          </p>
+          <div class="header-actions">
+            <button
+              class="theme-toggle"
+              type="button"
+              id="theme-toggle"
+              aria-label="Switch to dark mode"
+              aria-pressed="false"
+            >
+              Dark
+            </button>
+          </div>
         </header>
+
+        <p class="status" id="status" role="status" aria-live="polite">
+          X to start
+        </p>
 
         <div class="controls" aria-label="Game settings">
           <fieldset class="segmented-control">

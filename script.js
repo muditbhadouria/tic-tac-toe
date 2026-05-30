@@ -3,6 +3,12 @@ const PLAYERS = {
   o: "O",
 };
 
+const THEME_STORAGE_KEY = "ticTacToeTheme";
+const THEMES = {
+  light: "light",
+  dark: "dark",
+};
+
 const WINNING_LINES = [
   [0, 1, 2],
   [3, 4, 5],
@@ -39,6 +45,56 @@ const difficultyInputs = Array.from(document.querySelectorAll("input[name='diffi
 const difficultyControl = document.querySelector("#difficulty-control");
 const newRoundButton = document.querySelector("#new-round");
 const resetScoresButton = document.querySelector("#reset-scores");
+const themeToggleButton = document.querySelector("#theme-toggle");
+const systemDarkTheme = window.matchMedia("(prefers-color-scheme: dark)");
+
+function getSavedTheme() {
+  try {
+    const theme = window.localStorage.getItem(THEME_STORAGE_KEY);
+    return Object.values(THEMES).includes(theme) ? theme : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveTheme(theme) {
+  try {
+    window.localStorage.setItem(THEME_STORAGE_KEY, theme);
+  } catch {
+    // Theme still applies for the current page if storage is unavailable.
+  }
+}
+
+function getPreferredTheme() {
+  return getSavedTheme() || (systemDarkTheme.matches ? THEMES.dark : THEMES.light);
+}
+
+function applyTheme(theme) {
+  const isDark = theme === THEMES.dark;
+  document.documentElement.dataset.theme = theme;
+  themeToggleButton.textContent = isDark ? "Light" : "Dark";
+  themeToggleButton.setAttribute(
+    "aria-label",
+    `Switch to ${isDark ? "light" : "dark"} mode`,
+  );
+  themeToggleButton.setAttribute("aria-pressed", String(isDark));
+}
+
+function handleThemeToggle() {
+  const nextTheme =
+    document.documentElement.dataset.theme === THEMES.dark
+      ? THEMES.light
+      : THEMES.dark;
+
+  applyTheme(nextTheme);
+  saveTheme(nextTheme);
+}
+
+function handleSystemThemeChange() {
+  if (!getSavedTheme()) {
+    applyTheme(getPreferredTheme());
+  }
+}
 
 function setStatus(message) {
   statusElement.textContent = message;
@@ -307,10 +363,13 @@ function handleDifficultyChange(event) {
 boardElement.addEventListener("click", handleCellClick);
 newRoundButton.addEventListener("click", resetRound);
 resetScoresButton.addEventListener("click", resetScores);
+themeToggleButton.addEventListener("click", handleThemeToggle);
+systemDarkTheme.addEventListener("change", handleSystemThemeChange);
 modeInputs.forEach((input) => input.addEventListener("change", handleModeChange));
 difficultyInputs.forEach((input) =>
   input.addEventListener("change", handleDifficultyChange),
 );
 
+applyTheme(getPreferredTheme());
 updateScores();
 renderBoard();
