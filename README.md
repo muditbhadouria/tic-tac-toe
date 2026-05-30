@@ -1,6 +1,7 @@
 # Tic Tac Toe
 
 A self-contained tic tac toe game built with plain HTML, CSS, and JavaScript. The app can be opened directly in a browser with no build step, package manager, framework, or external dependency.
+This repository is intentionally small for quick local experiments.
 
 ## How It Works
 
